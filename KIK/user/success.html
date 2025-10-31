@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pesanan Berhasil - Waroeng Makan Kartika Sari</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .success-container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+
+      .success-icon {
+        width: 80px;
+        height: 80px;
+        background: #00a859;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        animation: scaleIn 0.5s ease-out;
+      }
+
+      .success-icon::after {
+        content: "✓";
+        color: white;
+        font-size: 50px;
+        font-weight: bold;
+      }
+
+      @keyframes scaleIn {
+        0% {
+          transform: scale(0);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      h1 {
+        color: #333;
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+
+      .order-number {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 30px;
+      }
+
+      .order-details {
+        background: #f8f9fb;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+        text-align: left;
+      }
+
+      .order-details h3 {
+        color: #333;
+        font-size: 18px;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #ddd;
+        padding-bottom: 10px;
+      }
+
+      .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .order-item:last-child {
+        border-bottom: none;
+      }
+
+      .item-name {
+        color: #555;
+        font-weight: 500;
+      }
+
+      .item-qty {
+        color: #777;
+        font-size: 14px;
+      }
+
+      .item-price {
+        color: #ff6600;
+        font-weight: 600;
+      }
+
+      .order-total {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 2px solid #333;
+        font-size: 20px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .order-date {
+        color: #888;
+        font-size: 13px;
+        margin-top: 15px;
+      }
+
+      .buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        flex: 1;
+        min-width: 150px;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-primary {
+        background: #00a859;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #008f4f;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 168, 89, 0.3);
+      }
+
+      .btn-secondary {
+        background: #f0f0f0;
+        color: #333;
+      }
+
+      .btn-secondary:hover {
+        background: #e0e0e0;
+        transform: translateY(-2px);
+      }
+
+      .thank-you {
+        color: #666;
+        margin-top: 20px;
+        font-size: 14px;
+      }
+
+      @media (max-width: 600px) {
+        .success-container {
+          padding: 30px 20px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .buttons {
+          flex-direction: column;
+        }
+
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="success-container">
+      <div class="success-icon"></div>
+      <h1>Pesanan Berhasil!</h1>
+      <p class="order-number">
+        Nomor Pesanan: <strong id="orderNumber">-</strong>
+      </p>
+
+      <div class="order-details">
+        <h3>Detail Pesanan</h3>
+        <div id="orderItems">
+          <!-- Order items will be loaded here -->
+        </div>
+        <div class="order-total">
+          <span>Total</span>
+          <span id="orderTotal">Rp 0</span>
+        </div>
+        <p class="order-date" id="orderDate"></p>
+      </div>
+
+      <p class="thank-you">
+        Terima kasih telah memesan di Waroeng Makan Kartika Sari!<br />
+        Pesanan Anda sedang diproses.
+      </p>
+
+      <div class="buttons">
+        <a href="../user/dbuser.html" class="btn btn-primary">Pesan Lagi</a>
+        <button onclick="window.print()" class="btn btn-secondary">
+          Cetak Struk
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Load order data from localStorage
+      window.addEventListener("DOMContentLoaded", function () {
+        const orderData = localStorage.getItem("lastOrder");
+
+        if (orderData) {
+          const order = JSON.parse(orderData);
+
+          // Set order number
+          document.getElementById("orderNumber").textContent =
+            order.orderNumber;
+
+          // Set order total
+          document.getElementById("orderTotal").textContent = order.total;
+
+          // Set order date
+          const date = new Date(order.date);
+          const formattedDate = date.toLocaleDateString("id-ID", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+          document.getElementById("orderDate").textContent = formattedDate;
+
+          // Render order items
+          const itemsContainer = document.getElementById("orderItems");
+          order.items.forEach((item) => {
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "order-item";
+
+            const subtotal = item.price * item.quantity;
+
+            itemDiv.innerHTML = `
+                        <div>
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-qty">${
+                              item.quantity
+                            } × Rp ${item.price.toLocaleString("id-ID")}</div>
+                        </div>
+                        <div class="item-price">Rp ${subtotal.toLocaleString(
+                          "id-ID"
+                        )}</div>
+                    `;
+
+            itemsContainer.appendChild(itemDiv);
+          });
+        } else {
+          // If no order data, redirect back
+          alert("Tidak ada data pesanan");
+          window.location.href = "dashboard.html";
+        }
+      });
+    </script>
+  </body>
+</html>

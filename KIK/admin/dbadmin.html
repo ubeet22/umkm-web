@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard UMKM</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <aside class="sidebar">
+        <div class="brand">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/3081/3081559.png"
+            alt="Logo"
+            class="logo"
+          />
+          <h2>Toko Berkah</h2>
+        </div>
+        <div class="user-info">
+          <h3>Bu Sri Melati</h3>
+          <p>0123456789</p>
+        </div>
+        <nav>
+          <ul>
+            <li class="active"><span>🏠</span>Dashboard</li>
+            <li>
+              <a
+                href="jumlahproduk.html"
+                style="text-decoration: none; color: black"
+              >
+                <span>📦</span> Jumlah Produk
+              </a>
+            </li>
+            <li>
+              <a
+                href="produkterjual.html"
+                style="text-decoration: none; color: black"
+              >
+                <span>🛒</span> Produk Terjual
+              </a>
+            </li>
+            <li><span>📊</span> Stok Produk</li>
+            <li><span>🕓</span> Riwayat</li>
+            <li><span>⚙️</span> Pengaturan</li>
+          </ul>
+        </nav>
+        <button id="logout" class="logout">↩️ Log out</button>
+      </aside>
+
+      <main class="main-content">
+        <h1>Dashboard</h1>
+
+        <div class="stats">
+          <div class="card">
+            <span class="icon">📦</span>
+            <div>
+              <h3>JUMLAH PRODUK</h3>
+              <p id="jumlah-produk">0</p>
+            </div>
+          </div>
+          <div class="card">
+            <span class="icon">🛒</span>
+            <div>
+              <h3>PRODUK TERJUAL</h3>
+              <p>125</p>
+            </div>
+          </div>
+          <div class="card">
+            <span class="icon">📊</span>
+            <div>
+              <h3>STOK PRODUK</h3>
+              <p>300</p>
+            </div>
+          </div>
+        </div>
+        <h2>Data Produk</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>ID Produk</th>
+              <th>Nama Produk</th>
+              <th>Kategori</th>
+              <th>Jumlah Produk</th>
+            </tr>
+          </thead>
+          <tbody id="produk-table-body"></tbody>
+        </table>
+      </main>
+    </div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+      const supabase = createClient(
+        "https://mzqfqsntslckijmykfjl.supabase.co",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16cWZxc250c2xja2lqbXlrZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MTYzMTEsImV4cCI6MjA3NTI5MjMxMX0.OInMxo4EXrgKtAWstgJHbrZQIx2wlrgA0l1pXjnsdPE"
+      );
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) {
+        alert("Silakan login terlebih dahulu!");
+        window.location.href = "login.html";
+      }
+
+      async function loadProduk() {
+        const { data, error } = await supabase
+          .from("jumlah_produk")
+          .select("*");
+
+        if (error) {
+          console.error("Gagal memuat data:", error);
+          return;
+        }
+
+        const tbody = document.getElementById("produk-table-body");
+        tbody.innerHTML = "";
+
+        data.forEach((produk, index) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${produk.id_produk}</td>
+            <td>${produk.nama_produk}</td>
+            <td>${produk.kategori}</td>
+            <td>${produk.jumlah}</td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        document.getElementById("jumlah-produk").textContent = data.length;
+      }
+      loadProduk();
+
+      // === Fungsi memuat total stok dari tabel stok_produk ===
+      async function loadTotalStok() {
+        const { data, error } = await supabase
+          .from("stok_produk")
+          .select("jumlah");
+        if (error) {
+          console.error("Gagal memuat total stok:", error);
+          return;
+        }
+
+        // Menjumlahkan semua nilai kolom 'jumlah'
+        const totalStok = data.reduce(
+          (sum, item) => sum + (item.jumlah || 0),
+          0
+        );
+
+        // Tampilkan ke dashboard
+        const stokElem = document.querySelector(".card:nth-child(3) p"); // Elemen paragraf di kartu ke-3
+        if (stokElem) stokElem.textContent = totalStok;
+      }
+
+      // Jalankan kedua fungsi saat halaman dimuat
+      loadProduk();
+      loadTotalStok();
+
+      const logoutBtn = document.getElementById("logout");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", async () => {
+          const confirmLogout = confirm("Apakah Anda yakin ingin keluar?");
+          if (confirmLogout) {
+            await supabase.auth.signOut();
+            alert("Anda telah logout.");
+            window.location.href = "login.html";
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UMKM - Sign Up</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="left-section">
+        <div class="logo">💼 <span>UMKM</span></div>
+        <h1>Mulai Kelola Usahamu dengan Mudah Hari Ini!</h1>
+        <p class="subtitle">Langsung Coba, Tanpa Ribet.</p>
+
+        <form class="form">
+          <label>Email</label>
+          <input type="email" placeholder="Masukkan email disini" />
+
+          <label>Username</label>
+          <input type="text" placeholder="Masukkan username disini" />
+
+          <label>Password</label>
+          <div class="password-field">
+            <input type="password" placeholder="Masukkan password disini" />
+            <span class="eye">👁️</span>
+          </div>
+
+          <button type="submit">SIGN UP →</button>
+
+          <p class="terms">
+            By signing up to UMKM, means you agree to our
+            <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.
+          </p>
+        </form>
+
+        <p class="login">Already a Member? <a href="login.html">LOG IN</a></p>
+      </div>
+      <div class="right-section">
+        <div class="pattern"></div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+      const supabaseUrl = "https://mzqfqsntslckijmykfjl.supabase.co";
+      const supabaseKey =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16cWZxc250c2xja2lqbXlrZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MTYzMTEsImV4cCI6MjA3NTI5MjMxMX0.OInMxo4EXrgKtAWstgJHbrZQIx2wlrgA0l1pXjnsdPE";
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      const form = document.querySelector(".form");
+      const emailInput = form.querySelector('input[type="email"]');
+      const usernameInput = form.querySelector('input[type="text"]');
+      const passwordInput = form.querySelector('input[type="password"]');
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const email = emailInput.value.trim();
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!email || !username || !password) {
+          alert("Semua field wajib diisi!");
+          return;
+        }
+
+        try {
+          // Signup - trigger akan otomatis insert ke tabel users
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { username }, // username disimpan di metadata
+            },
+          });
+
+          if (error) throw error;
+
+          alert("✅ Akun berhasil dibuat! Anda bisa login sekarang.");
+          form.reset();
+
+          // Redirect ke halaman login setelah signup berhasil
+          window.location.href = "login.html";
+        } catch (error) {
+          alert("❌ Gagal daftar: " + error.message);
+          console.error(error);
+        }
+      });
+
+      // Toggle password visibility
+      const eyeIcon = document.querySelector(".eye");
+      eyeIcon.addEventListener("click", () => {
+        const type = passwordInput.type === "password" ? "text" : "password";
+        passwordInput.type = type;
+        eyeIcon.textContent = type === "password" ? "👁️" : "👁️‍🗨️";
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pembayaran - Waroeng Makan Kartika Sari</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #667eea;
+        --success: #28a745;
+        --text: #1f2937;
+        --gray: #6b7280;
+        --light: #f9fafb;
+        --border: #e5e7eb;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f5f5f5;
+        color: var(--text);
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      .card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .header {
+        background: var(--primary);
+        color: white;
+        padding: 20px 30px;
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .back-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .back-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .order-info {
+        padding: 20px 30px;
+        background: #f0f4ff;
+        border-bottom: 2px dashed var(--border);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .order-info div {
+        font-size: 0.95rem;
+      }
+      .order-info strong {
+        color: var(--primary);
+      }
+      .order-items {
+        padding: 20px 30px;
+        background: #fafafa;
+        border-bottom: 2px dashed var(--border);
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      .order-items h4 {
+        font-size: 1rem;
+        margin-bottom: 15px;
+        color: var(--text);
+      }
+      .item-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+        font-size: 0.9rem;
+      }
+      .item-name {
+        font-weight: 600;
+        flex: 1;
+      }
+      .item-qty {
+        color: var(--gray);
+        margin: 0 15px;
+      }
+      .item-price {
+        font-weight: 600;
+        color: var(--primary);
+      }
+      .total {
+        text-align: center;
+        padding: 20px;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary);
+        background: #fffbeb;
+        border-bottom: 2px dashed var(--border);
+      }
+      .content {
+        padding: 30px;
+        display: flex;
+        gap: 40px;
+        flex-wrap: wrap;
+      }
+      .qr-section {
+        flex: 1;
+        min-width: 280px;
+      }
+      .qr-box {
+        text-align: center;
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 16px;
+        border: 2px dashed #94a3b8;
+      }
+      .qr-img {
+        width: 240px;
+        height: 240px;
+        margin: 0 auto 16px;
+        display: block;
+        border-radius: 12px;
+        background: #e2e8f0;
+      }
+      .qr-label {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--primary);
+        margin-bottom: 8px;
+      }
+      .qr-desc {
+        font-size: 0.9rem;
+        color: var(--gray);
+      }
+
+      .info-section {
+        flex: 1.5;
+        min-width: 340px;
+      }
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .info-item {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+      }
+      .info-item h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .info-item .number {
+        font-family: "Courier New", monospace;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #4c51bf;
+        word-break: break-all;
+      }
+      .info-item .an {
+        font-size: 0.85rem;
+        color: var(--gray);
+        margin-top: 4px;
+      }
+
+      .cash-section {
+        margin: 30px;
+        padding: 24px;
+        background: linear-gradient(135deg, var(--success), #218838);
+        color: white;
+        text-align: center;
+        border-radius: 16px;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .cash-btn {
+        background: white;
+        color: var(--success);
+        border: none;
+        padding: 14px 40px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .cash-btn:hover {
+        background: #f0fdf4;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      }
+      .cash-btn:active {
+        transform: translateY(0);
+      }
+
+      .footer {
+        text-align: center;
+        padding: 20px;
+        font-size: 0.9rem;
+        color: var(--gray);
+        border-top: 1px solid var(--border);
+      }
+
+      @media (max-width: 768px) {
+        .content {
+          flex-direction: column;
+          gap: 24px;
+        }
+        .qr-img {
+          width: 200px;
+          height: 200px;
+        }
+        .info-grid {
+          grid-template-columns: 1fr;
+        }
+        .order-info {
+          flex-direction: column;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <!-- Header -->
+        <div class="header" style="position: relative">
+          <button class="back-btn" onclick="goBack()">← Kembali</button>
+          Pembayaran Pesanan
+        </div>
+
+        <!-- Order Info -->
+        <div class="order-info">
+          <div>
+            <strong>No. Pesanan:</strong> <span id="orderNumber">-</span>
+          </div>
+          <div><strong>Tanggal:</strong> <span id="orderDate">-</span></div>
+          <div><strong>Jumlah Item:</strong> <span id="itemCount">-</span></div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="order-items">
+          <h4>📦 Detail Pesanan</h4>
+          <div class="item-list" id="itemList"></div>
+        </div>
+
+        <!-- Total -->
+        <div class="total">Total: <strong id="totalAmount">Rp 0</strong></div>
+
+        <!-- Konten Utama -->
+        <div class="content">
+          <!-- Kiri: QRIS -->
+          <div class="qr-section">
+            <div class="qr-box">
+              <div class="qr-label">QRIS (Semua E-Wallet & Bank)</div>
+              <img
+                src="../assets/qr.jpg"
+                alt="QRIS"
+                class="qr-img"
+                id="qrisImg"
+                onerror="this.style.background='#e2e8f0'; this.alt='QR Code tidak tersedia'"
+              />
+              <p class="qr-desc">
+                Scan dengan DANA, OVO, GoPay, ShopeePay, LinkAja, atau Mobile
+                Banking
+              </p>
+            </div>
+          </div>
+
+          <!-- Kanan: Nomor E-Wallet & Rekening -->
+          <div class="info-section">
+            <div class="info-grid">
+              <!-- DANA -->
+              <div class="info-item">
+                <h4>💳 DANA</h4>
+                <div class="number">0817 1736 6870</div>
+                <div class="an">A/N: Kawakibi Ubaidillah</div>
+              </div>
+
+              <!-- OVO -->
+              <div class="info-item">
+                <h4>💳 OVO</h4>
+                <div class="number">0817 1736 6870</div>
+                <div class="an">A/N: Kawakibi Ubaidillah</div>
+              </div>
+
+              <!-- GoPay -->
+              <div class="info-item">
+                <h4>💳 GoPay</h4>
+                <div class="number">0817 1736 6870</div>
+                <div class="an">A/N: Kawakibi Ubaidillah</div>
+              </div>
+
+              <!-- Rekening Bank -->
+              <div class="info-item">
+                <h4>🏦 Transfer Bank (BCA)</h4>
+                <div class="number">1234 5678 90</div>
+                <div class="an">A/N: Budi Santoso</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bayar Cash -->
+        <div class="cash-section">
+          <div style="margin-bottom: 12px">
+            💵 Bayar Tunai di Tempat / Serahkan ke Kasir
+          </div>
+          <button class="cash-btn" onclick="handleCashPayment()">
+            Konfirmasi Pembayaran Tunai
+          </button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+          <p>
+            Terima kasih telah berbelanja di
+            <strong>Waroeng Makan Kartika Sari</strong>
+          </p>
+          <p>Hubungi <strong>0812-3456-7890</strong> jika ada kendala.</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      // Konfigurasi Supabase
+      const SUPABASE_URL = "https://mzqfqsntslckijmykfjl.supabase.co";
+      const SUPABASE_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16cWZxc250c2xja2lqbXlrZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MTYzMTEsImV4cCI6MjA3NTI5MjMxMX0.OInMxo4EXrgKtAWstgJHbrZQIx2wlrgA0l1pXjnsdPE";
+      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      // Format Rupiah
+      function formatRupiah(number) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        })
+          .format(number)
+          .replace("IDR", "Rp");
+      }
+
+      // Ambil data dari localStorage
+      const orderData = JSON.parse(
+        localStorage.getItem("pendingOrder") || "{}"
+      );
+
+      // Validasi data pesanan
+      if (!orderData || !orderData.total || !orderData.items) {
+        document.body.innerHTML = `
+          <div style="text-align:center; margin:100px auto; max-width:500px; padding:40px; background:white; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.1)">
+            <h2 style="color:#dc3545; margin-bottom:20px;">⚠️ Tidak Ada Pesanan</h2>
+            <p style="color:#666; margin-bottom:30px; line-height:1.6;">
+              Tidak ada data pesanan yang ditemukan. Silakan kembali ke dashboard dan buat pesanan baru.
+            </p>
+            <a href="../user/dbuser.html" style="display:inline-block; background:#667eea; color:white; padding:12px 30px; border-radius:8px; text-decoration:none; font-weight:600;">
+              Kembali ke Dashboard
+            </a>
+          </div>
+        `;
+      } else {
+        // Isi informasi pesanan
+        document.getElementById("orderNumber").textContent =
+          orderData.orderNumber || "-";
+
+        document.getElementById("orderDate").textContent = new Date(
+          orderData.date
+        ).toLocaleDateString("id-ID", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+
+        document.getElementById("itemCount").textContent =
+          orderData.items.length + " item";
+
+        document.getElementById("totalAmount").textContent =
+          orderData.totalFormatted || formatRupiah(orderData.total);
+
+        // Render detail items
+        const itemList = document.getElementById("itemList");
+        itemList.innerHTML = orderData.items
+          .map(
+            (item) => `
+          <div class="item-row">
+            <div class="item-name">${item.name}</div>
+            <div class="item-qty">x${item.quantity}</div>
+            <div class="item-price">${formatRupiah(
+              item.price * item.quantity
+            )}</div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      // Fungsi kembali ke dashboard
+      function goBack() {
+        if (
+          confirm("Yakin ingin kembali? Data pesanan akan tetap tersimpan.")
+        ) {
+          window.location.href = "../user/dbuser.html";
+        }
+      }
+
+      // Fungsi untuk handle pembayaran tunai
+      function handleCashPayment() {
+        try {
+          // Konfirmasi
+          const confirmPayment = confirm(
+            "Konfirmasi pembayaran tunai?\n\nPastikan Anda membawa uang tunai yang cukup saat mengambil pesanan."
+          );
+
+          if (!confirmPayment) return;
+
+          // Simpan info pembayaran
+          const paymentInfo = {
+            ...orderData,
+            paymentMethod: "cash",
+            paymentMethodName: "Tunai (Cash)",
+            paymentStatus: "completed",
+            completedAt: new Date().toISOString(),
+          };
+
+          // Simpan ke localStorage
+          localStorage.setItem("completedOrder", JSON.stringify(paymentInfo));
+
+          // Hapus pending order
+          localStorage.removeItem("pendingOrder");
+
+          // Redirect ke success page
+          window.location.href = "../user/success.html";
+        } catch (error) {
+          console.error("Error:", error);
+          alert("❌ Terjadi kesalahan. Silakan coba lagi.");
+        }
+      }
+
+      // Auto-cleanup setelah 30 menit
+      setTimeout(() => {
+        if (localStorage.getItem("pendingOrder")) {
+          localStorage.removeItem("pendingOrder");
+          alert(
+            "⏰ Sesi pembayaran telah berakhir. Silakan buat pesanan baru."
+          );
+          window.location.href = "../user/dbuser.html";
+        }
+      }, 30 * 60 * 1000);
+    </script>
+  </body>
+</html>

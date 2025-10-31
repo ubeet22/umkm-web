@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UMKM - Log In</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="left-section">
+        <div class="logo">💼 <span>UMKM</span></div>
+        <h1>Selamat Datang Kembali!</h1>
+        <p class="subtitle">Masuk ke Akun Anda</p>
+
+        <form class="form">
+          <label>Email</label>
+          <input type="email" placeholder="Masukkan email disini" required />
+
+          <label>Password</label>
+          <div class="password-field">
+            <input
+              type="password"
+              placeholder="Masukkan password disini"
+              required
+            />
+            <span class="eye">👁️</span>
+          </div>
+
+          <button type="submit">LOG IN →</button>
+
+          <p class="terms">
+            By logging in to UMKM, means you agree to our
+            <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.
+          </p>
+        </form>
+
+        <p class="login">
+          Belum punya akun? <a href="register.html">SIGN UP</a>
+        </p>
+      </div>
+      <div class="right-section">
+        <div class="pattern"></div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+      const supabaseUrl = "https://mzqfqsntslckijmykfjl.supabase.co";
+      const supabaseKey =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16cWZxc250c2xja2lqbXlrZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MTYzMTEsImV4cCI6MjA3NTI5MjMxMX0.OInMxo4EXrgKtAWstgJHbrZQIx2wlrgA0l1pXjnsdPE";
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      // Cek session dan redirect jika sudah login
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (session) {
+        // Ambil data user untuk cek role
+        const { data: userData } = await supabase
+          .from("users")
+          .select("role")
+          .eq("id", session.user.id)
+          .single();
+
+        // Redirect berdasarkan role
+        if (userData?.role === "admin") {
+          window.location.href = "dbadmin.html";
+        } else {
+          window.location.href = "dbuser.html";
+        }
+      }
+
+      const form = document.querySelector(".form");
+      const emailInput = form.querySelector('input[type="email"]');
+      const passwordInput = form.querySelector('input[type="password"]');
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!email || !password) {
+          alert("Email dan password wajib diisi!");
+          return;
+        }
+
+        try {
+          // Login
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+
+          if (error) throw error;
+
+          // Ambil role user dari tabel users
+          const { data: userData, error: userError } = await supabase
+            .from("users")
+            .select("role, username")
+            .eq("id", data.user.id)
+            .single();
+
+          if (userError) {
+            console.error("Error fetching user data:", userError);
+            alert("❌ Gagal mengambil data user");
+            return;
+          }
+
+          // Validasi role
+          if (!userData || !userData.role) {
+            alert("❌ Role user tidak ditemukan!");
+            return;
+          }
+
+          alert(
+            `✅ Login berhasil! Selamat datang, ${userData.username || "User"}!`
+          );
+
+          // Redirect berdasarkan role
+          if (userData.role === "admin") {
+            window.location.href = "../admin/dbadmin.html";
+          } else if (userData.role === "user") {
+            window.location.href = "../user/dbuser.html";
+          } else {
+            alert("❌ Role tidak dikenali!");
+            await supabase.auth.signOut();
+          }
+        } catch (error) {
+          alert("❌ Gagal login: " + error.message);
+          console.error(error);
+        }
+      });
+
+      // Toggle password visibility
+      const eyeIcon = document.querySelector(".eye");
+      eyeIcon.addEventListener("click", () => {
+        const type = passwordInput.type === "password" ? "text" : "password";
+        passwordInput.type = type;
+        eyeIcon.textContent = type === "password" ? "👁️" : "👁️‍🗨️";
+      });
+    </script>
+  </body>
+</html>

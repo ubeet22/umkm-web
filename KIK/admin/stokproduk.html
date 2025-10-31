@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stok Produk</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+      .modal-content {
+        background: white;
+        padding: 20px;
+        margin: 10% auto;
+        border-radius: 10px;
+        width: 400px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      }
+      .modal-content input {
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 10px;
+      }
+      .modal-content button {
+        margin-right: 10px;
+        padding: 8px 12px;
+      }
+      .action-btn {
+        cursor: pointer;
+        margin: 0 5px;
+      }
+      .action-btn.edit {
+        color: blue;
+      }
+      .action-btn.delete {
+        color: red;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/3081/3081559.png"
+            alt="Logo"
+            class="logo"
+          />
+          <h2>Toko Berkah</h2>
+        </div>
+        <div class="user-info">
+          <h3>Bu Sri Melati</h3>
+          <p>0123456789</p>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a
+                href="dashboard.html"
+                style="text-decoration: none; color: black"
+              >
+                🏠 Dashboard
+              </a>
+            </li>
+            <li>
+              <a
+                href="jumlahproduk.html"
+                style="text-decoration: none; color: black"
+              >
+                📦 Jumlah Produk
+              </a>
+            </li>
+            <li>
+              <a
+                href="produkterjual.html"
+                style="text-decoration: none; color: black"
+              >
+                🛒 Produk Terjual
+              </a>
+            </li>
+            <li class="active">📊 Stok Produk</li>
+            <li>🕓 Riwayat</li>
+            <li>⚙️ Pengaturan</li>
+          </ul>
+        </nav>
+        <button class="logout">↩️ Log out</button>
+      </aside>
+
+      <main class="main-content">
+        <div class="header">
+          <h1>Stok Produk</h1>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" placeholder="Cari Produk" class="search-input" />
+          <a href="tambahproduk.html">
+            <button class="add-btn">+ Tambah Produk</button>
+          </a>
+        </div>
+
+        <table id="produkTable">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>ID Produk</th>
+              <th>Nama Produk</th>
+              <th>Kategori</th>
+              <th>Stok</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </main>
+    </div>
+
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <h3>Edit Produk</h3>
+        <input type="hidden" id="editId" />
+        <label>ID Produk</label>
+        <input type="text" id="editIdProduk" readonly />
+        <label>Nama Produk</label>
+        <input type="text" id="editNama" />
+        <label>Kategori</label>
+        <input type="text" id="editKategori" />
+        <label>Stok</label>
+        <input type="number" id="editJumlah" min="0" />
+        <button id="saveEdit">Simpan</button>
+        <button id="closeEdit">Batal</button>
+      </div>
+    </div>
+
+    <!-- ✅ Modal Tambah Produk -->
+    <div id="addModal" class="modal">
+      <div class="modal-content">
+        <h3>Tambah Produk</h3>
+        <label>ID Produk</label>
+        <input type="text" id="addIdProduk" placeholder="Masukkan ID Produk" />
+        <label>Nama Produk</label>
+        <input type="text" id="addNama" placeholder="Masukkan Nama Produk" />
+        <label>Kategori</label>
+        <input type="text" id="addKategori" placeholder="Masukkan Kategori" />
+        <label>Stok</label>
+        <input
+          type="number"
+          id="addJumlah"
+          min="0"
+          placeholder="Masukkan Stok"
+        />
+        <button id="saveAdd">Simpan</button>
+        <button id="closeAdd">Batal</button>
+      </div>
+    </div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+      const supabaseUrl = "https://mzqfqsntslckijmykfjl.supabase.co";
+      const supabaseKey =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16cWZxc250c2xja2lqbXlrZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MTYzMTEsImV4cCI6MjA3NTI5MjMxMX0.OInMxo4EXrgKtAWstgJHbrZQIx2wlrgA0l1pXjnsdPE";
+
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      let allProduk = [];
+
+      async function loadProduk() {
+        const { data, error } = await supabase.from("stok_produk").select("*");
+        if (error) {
+          console.error("Gagal memuat data:", error);
+          return;
+        }
+        allProduk = data;
+        renderTable(allProduk);
+      }
+
+      function renderTable(data) {
+        const tbody = document.querySelector("#produkTable tbody");
+        tbody.innerHTML = "";
+
+        if (data.length === 0) {
+          tbody.innerHTML =
+            "<tr><td colspan='6' style='text-align:center;'>Tidak ada data ditemukan</td></tr>";
+          return;
+        }
+
+        data.forEach((item, index) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${item.id_produk}</td>
+            <td>${item.nama_produk}</td>
+            <td>${item.kategori}</td>
+            <td>${item.jumlah}</td>
+            <td>
+              <span class="action-btn edit" data-id="${
+                item.id_produk
+              }">✏️ Edit</span>
+              <span class="action-btn delete" data-id="${
+                item.id_produk
+              }">🗑️ Hapus</span>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        document
+          .querySelectorAll(".edit")
+          .forEach((btn) =>
+            btn.addEventListener("click", () => openEditModal(btn.dataset.id))
+          );
+
+        document
+          .querySelectorAll(".delete")
+          .forEach((btn) =>
+            btn.addEventListener("click", () => deleteProduk(btn.dataset.id))
+          );
+      }
+
+      const editModal = document.getElementById("editModal");
+      const closeEdit = document.getElementById("closeEdit");
+      const saveEdit = document.getElementById("saveEdit");
+
+      closeEdit.addEventListener(
+        "click",
+        () => (editModal.style.display = "none")
+      );
+
+      function openEditModal(id) {
+        const produk = allProduk.find((p) => p.id_produk === id);
+        if (!produk) return;
+
+        document.getElementById("editId").value = produk.id_produk;
+        document.getElementById("editIdProduk").value = produk.id_produk;
+        document.getElementById("editNama").value = produk.nama_produk;
+        document.getElementById("editKategori").value = produk.kategori;
+        document.getElementById("editJumlah").value = produk.jumlah;
+
+        editModal.style.display = "block";
+      }
+
+      saveEdit.addEventListener("click", async () => {
+        const id = document.getElementById("editId").value;
+        const nama_produk = document.getElementById("editNama").value;
+        const kategori = document.getElementById("editKategori").value;
+        const jumlah = parseInt(document.getElementById("editJumlah").value);
+
+        const { error } = await supabase
+          .from("stok_produk")
+          .update({ nama_produk, kategori, jumlah })
+          .eq("id_produk", id);
+
+        if (error) {
+          alert("Gagal menyimpan perubahan: " + error.message);
+        } else {
+          alert("Produk berhasil diperbarui!");
+          editModal.style.display = "none";
+          loadProduk();
+        }
+      });
+
+      async function deleteProduk(id) {
+        const confirmDelete = confirm("Yakin ingin menghapus produk ini?");
+        if (!confirmDelete) return;
+
+        const { error } = await supabase
+          .from("stok_produk")
+          .delete()
+          .eq("id_produk", id);
+
+        if (error) {
+          alert("Gagal menghapus: " + error.message);
+        } else {
+          alert("Produk berhasil dihapus!");
+          loadProduk();
+        }
+      }
+
+      const searchInput = document.querySelector(".search-input");
+      searchInput.addEventListener("input", (e) => {
+        const keyword = e.target.value.toLowerCase();
+        const filtered = allProduk.filter(
+          (item) =>
+            item.nama_produk.toLowerCase().includes(keyword) ||
+            item.kategori.toLowerCase().includes(keyword) ||
+            item.id_produk.toLowerCase().includes(keyword)
+        );
+        renderTable(filtered);
+      });
+
+      document.querySelector(".logout").addEventListener("click", async () => {
+        const confirmLogout = confirm("Apakah Anda yakin ingin keluar?");
+        if (confirmLogout) {
+          await supabase.auth.signOut();
+          alert("Anda telah logout.");
+          window.location.href = "login.html";
+        }
+      });
+
+      // === Modal Tambah Produk ===
+      const addModal = document.getElementById("addModal");
+      const addBtn = document.querySelector(".add-btn");
+      const closeAdd = document.getElementById("closeAdd");
+      const saveAdd = document.getElementById("saveAdd");
+
+      // Buka modal tambah
+      addBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        addModal.style.display = "block";
+      });
+
+      // Tutup modal tambah
+      closeAdd.addEventListener("click", () => {
+        addModal.style.display = "none";
+      });
+
+      // Simpan produk baru
+      saveAdd.addEventListener("click", async () => {
+        const id_produk = document.getElementById("addIdProduk").value.trim();
+        const nama_produk = document.getElementById("addNama").value.trim();
+        const kategori = document.getElementById("addKategori").value.trim();
+        const jumlah = parseInt(document.getElementById("addJumlah").value);
+
+        if (!id_produk || !nama_produk || !kategori || isNaN(jumlah)) {
+          alert("Harap isi semua kolom dengan benar!");
+          return;
+        }
+
+        const { error } = await supabase
+          .from("stok_produk")
+          .insert([{ id_produk, nama_produk, kategori, jumlah }]);
+
+        if (error) {
+          alert("Gagal menambah produk: " + error.message);
+        } else {
+          alert("Produk berhasil ditambahkan!");
+          addModal.style.display = "none";
+        }
+      });
+
+      loadProduk();
+    </script>
+  </body>
+</html>

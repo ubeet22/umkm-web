@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jumlah Produk - Dashboard UMKM</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: #f5f5f5;
+        color: #1f2937;
+      }
+
+      .main {
+        flex: 1;
+        padding: 30px;
+      }
+
+      .header {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .search {
+        flex: 1;
+        min-width: 250px;
+        padding: 12px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+
+      .filter {
+        padding: 12px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 14px;
+        min-width: 160px;
+      }
+
+      .date {
+        padding: 12px 16px;
+        background: white;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #6b7280;
+        white-space: nowrap;
+      }
+
+      .add-btn {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .add-btn:hover {
+        background: #1d4ed8;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+        position: relative;
+      }
+
+      .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      }
+
+      .product-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+
+      .out-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 200px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 18px;
+      }
+
+      .product-info {
+        padding: 16px;
+      }
+
+      .product-info h3 {
+        font-size: 17px;
+        margin-bottom: 8px;
+        color: #1f2937;
+        font-weight: 600;
+      }
+
+      .category-badge {
+        display: inline-block;
+        color: #667eea;
+        font-size: 0.85rem;
+        margin-bottom: 10px;
+        font-weight: 500;
+        text-transform: capitalize;
+      }
+
+      .price {
+        color: #667eea;
+        font-weight: 700;
+        font-size: 19px;
+        margin-bottom: 10px;
+      }
+
+      .stock {
+        font-size: 0.9rem;
+        color: #6b7280;
+        margin-bottom: 14px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .action-btn {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .action-btn.edit {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .action-btn.edit:hover {
+        background: #bfdbfe;
+      }
+
+      .action-btn.delete {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+      .action-btn.delete:hover {
+        background: #fecaca;
+      }
+
+      .empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        color: #9ca3af;
+        font-size: 1.1rem;
+      }
+
+      .loading {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        color: #6b7280;
+        font-size: 1.1rem;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+      }
+
+      .modal-header {
+        background: #2563eb;
+        color: white;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 600;
+      }
+
+      .modal-header h3 {
+        margin: 0;
+        font-size: 1.2rem;
+      }
+
+      .close-modal {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.4rem;
+        cursor: pointer;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: 0.2s;
+      }
+
+      .close-modal:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .modal-body {
+        padding: 24px 20px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 6px;
+      }
+
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+
+      .readonly-input {
+        background: #f8fafc;
+        color: #64748b;
+        cursor: not-allowed;
+      }
+
+      .select-input {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px;
+      }
+
+      .modal-footer {
+        padding: 16px 20px;
+        background: #f8fafc;
+        display: flex;
+        gap: 12px;
+        border-top: 1px solid #e5e7eb;
+      }
+
+      .btn-cancel,
+      .btn-save {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-cancel {
+        background: #e5e7eb;
+        color: #374151;
+      }
+      .btn-cancel:hover {
+        background: #d1d5db;
+      }
+
+      .btn-save {
+        background: #10b981;
+        color: white;
+      }
+      .btn-save:hover {
+        background: #059669;
+        transform: translateY(-1px);
+      }
+
+      @media (max-width: 768px) {
+        .header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .search,
+        .filter,
+        .date {
+          min-width: 100%;
+        }
+        .products {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <aside class="sidebar">
+        <div class="brand">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/3081/3081559.png"
+            alt="Logo"
+            class="logo"
+          />
+          <h2>Toko Berkah</h2>
+        </div>
+        <div class="user-info">
+          <h3>Bu Sri Melati</h3>
+          <p>0123456789</p>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a
+                href="../admin/dbadmin.html"
+                style="text-decoration: none; color: black"
+              >
+                🏠 Dashboard
+              </a>
+            </li>
+            <li class="active">📦 Jumlah Produk</li>
+            <li>
+              <a
+                href="produkterjual.html"
+                style="text-decoration: none; color: black"
+              >
+                🛒 Produk Terjual
+              </a>
+            </li>
+            <li>
+              <a
+                href="stokproduk.html"
+                style="text-decoration: none; color: black"
+              >
+                📊 Stok Produk
+              </a>
+            </li>
+            <li>🕓 Riwayat</li>
+            <li>⚙️ Pengaturan</li>
+          </ul>
+        </nav>
+        <button class="logout">↩️ Log out</button>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main">
+        <header class="header">
+          <input
+            type="text"
+            class="search"
+            placeholder="🔍 Cari produk..."
+            id="searchInput"
+          />
+          <select class="filter" id="categoryFilter">
+            <option value="">Semua Kategori</option>
+          </select>
+          <p class="date" id="currentDate"></p>
+          <a href="tambahproduk.html">
+            <button class="add-btn">+ Tambah Produk</button>
+          </a>
+        </header>
+
+        <section class="products" id="productsContainer">
+          <div class="loading">⏳ Memuat produk...</div>
+        </section>
+      </main>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Produk</h3>
+          <button class="close-modal">×</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editId" />
+          <div class="form-group">
+            <label>ID Produk</label>
+            <input
+              type="text"
+              id="editIdProduk"
+              readonly
+              class="readonly-input"
+            />
+          </div>
+          <div class="form-group">
+            <label>Nama Produk</label>
+            <input
+              type="text"
+              id="editNama"
+              placeholder="Masukkan nama produk"
+            />
+          </div>
+          <div class="form-group">
+            <label>Kategori</label>
+            <input
+              type="text"
+              id="editKategori"
+              placeholder="Masukkan kategori"
+            />
+          </div>
+          <div class="form-group">
+            <label>Jumlah Stok</label>
+            <input type="number" id="editJumlah" min="0" placeholder="0" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="closeEdit" class="btn-cancel">Batal</button>
+          <button id="saveEdit" class="btn-save">💾 Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Konfigurasi Supabase - GANTI DENGAN KREDENSIAL ANDA
+      const SUPABASE_URL = "https://mzqfqsntslckijmykfjl.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16cWZxc250c2xja2lqbXlrZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MTYzMTEsImV4cCI6MjA3NTI5MjMxMX0.OInMxo4EXrgKtAWstgJHbrZQIx2wlrgA0l1pXjnsdPE";
+      const supabase = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+      );
+
+      let allProducts = [];
+      let currentEditId = null;
+
+      // Format Rupiah
+      function formatRupiah(angka) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        })
+          .format(angka)
+          .replace("IDR", "Rp");
+      }
+
+      // Set tanggal hari ini
+      function setCurrentDate() {
+        const options = {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        };
+        const today = new Date().toLocaleDateString("id-ID", options);
+        document.getElementById("currentDate").textContent = today;
+      }
+
+      // Render products
+      function renderProducts(products) {
+        const container = document.getElementById("productsContainer");
+
+        if (products.length === 0) {
+          container.innerHTML =
+            '<div class="empty">📦 Tidak ada produk tersedia</div>';
+          return;
+        }
+
+        container.innerHTML = products
+          .map(
+            (product) => `
+          <div class="product-card">
+            <img src="${
+              product.gambar_url ||
+              "https://via.placeholder.com/300x200?text=No+Image"
+            }" 
+                 alt="${product.nama_produk}"
+                 onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'">
+            ${product.stok === 0 ? '<div class="out-overlay">HABIS</div>' : ""}
+            <div class="product-info">
+              <h3>${product.nama_produk}</h3>
+              <div class="category-badge">${product.kategori}</div>
+              <div class="price">${formatRupiah(product.harga)}</div>
+              <div class="stock">Stok: ${product.stok || 0}</div>
+              <div class="actions">
+                <button class="action-btn edit" onclick="openEditModal('${
+                  product.id
+                }')">Edit</button>
+                <button class="action-btn delete" onclick="deleteProduct('${
+                  product.id
+                }', '${product.gambar_url}')">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      // Load semua produk dari Supabase
+      async function loadProducts() {
+        try {
+          const { data, error } = await supabase
+            .from("produk")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+          if (error) throw error;
+
+          allProducts = data || [];
+          renderProducts(allProducts);
+          updateCategoryFilter();
+        } catch (error) {
+          console.error("Error loading products:", error);
+          document.getElementById("productsContainer").innerHTML =
+            '<div class="empty">❌ Gagal memuat produk. Silakan refresh halaman.</div>';
+        }
+      }
+
+      // Update dropdown kategori
+      function updateCategoryFilter() {
+        const categories = [...new Set(allProducts.map((p) => p.kategori))];
+        const filterSelect = document.getElementById("categoryFilter");
+
+        filterSelect.innerHTML = '<option value="">Semua Kategori</option>';
+
+        categories.forEach((cat) => {
+          filterSelect.innerHTML += `<option value="${cat}">${
+            cat.charAt(0).toUpperCase() + cat.slice(1)
+          }</option>`;
+        });
+      }
+
+      // Search products
+      function searchProducts() {
+        const searchTerm = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const category = document
+          .getElementById("categoryFilter")
+          .value.toLowerCase();
+
+        let filtered = allProducts;
+
+        if (searchTerm) {
+          filtered = filtered.filter((p) =>
+            p.nama_produk.toLowerCase().includes(searchTerm)
+          );
+        }
+
+        if (category) {
+          filtered = filtered.filter(
+            (p) => p.kategori.toLowerCase() === category
+          );
+        }
+
+        renderProducts(filtered);
+      }
+
+      // Open Edit Modal
+      function openEditModal(productId) {
+        const product = allProducts.find((p) => p.id === productId);
+        if (!product) return;
+
+        currentEditId = productId;
+        document.getElementById("editId").value = product.id;
+        document.getElementById("editIdProduk").value = product.id.substring(
+          0,
+          8
+        );
+        document.getElementById("editNama").value = product.nama_produk;
+        document.getElementById("editKategori").value = product.kategori;
+        document.getElementById("editJumlah").value = product.stok || 0;
+
+        document.getElementById("editModal").style.display = "flex";
+      }
+
+      // Close Edit Modal
+      function closeEditModal() {
+        document.getElementById("editModal").style.display = "none";
+        currentEditId = null;
+      }
+
+      // Save Edit
+      async function saveEdit() {
+        if (!currentEditId) return;
+
+        const updateData = {
+          nama_produk: document.getElementById("editNama").value,
+          kategori: document.getElementById("editKategori").value,
+          stok: parseInt(document.getElementById("editJumlah").value) || 0,
+          updated_at: new Date().toISOString(),
+        };
+
+        try {
+          const { error } = await supabase
+            .from("produk")
+            .update(updateData)
+            .eq("id", currentEditId);
+
+          if (error) throw error;
+
+          alert("✅ Produk berhasil diupdate!");
+          closeEditModal();
+          loadProducts();
+        } catch (error) {
+          console.error("Error updating product:", error);
+          alert("❌ Gagal mengupdate produk: " + error.message);
+        }
+      }
+
+      // Delete Product
+      async function deleteProduct(productId, imageUrl) {
+        if (!confirm("Apakah Anda yakin ingin menghapus produk ini?")) return;
+
+        try {
+          // Hapus gambar dari storage jika ada
+          if (imageUrl && imageUrl.includes("supabase")) {
+            const path = imageUrl.split("/").slice(-2).join("/");
+            await supabase.storage.from("produk-images").remove([path]);
+          }
+
+          // Hapus data dari database
+          const { error } = await supabase
+            .from("produk")
+            .delete()
+            .eq("id", productId);
+
+          if (error) throw error;
+
+          alert("✅ Produk berhasil dihapus!");
+          loadProducts();
+        } catch (error) {
+          console.error("Error deleting product:", error);
+          alert("❌ Gagal menghapus produk: " + error.message);
+        }
+      }
+
+      // Event Listeners
+      document.addEventListener("DOMContentLoaded", () => {
+        setCurrentDate();
+        loadProducts();
+
+        document
+          .getElementById("searchInput")
+          .addEventListener("input", searchProducts);
+        document
+          .getElementById("categoryFilter")
+          .addEventListener("change", searchProducts);
+
+        document
+          .querySelector(".close-modal")
+          .addEventListener("click", closeEditModal);
+        document
+          .getElementById("closeEdit")
+          .addEventListener("click", closeEditModal);
+        document.getElementById("saveEdit").addEventListener("click", saveEdit);
+
+        document.getElementById("editModal").addEventListener("click", (e) => {
+          if (e.target.id === "editModal") closeEditModal();
+        });
+
+        document.querySelector(".logout").addEventListener("click", () => {
+          if (confirm("Apakah Anda yakin ingin logout?")) {
+            window.location.href = "login.html";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

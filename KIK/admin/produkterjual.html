@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Produk Terjual - Dashboard UMKM</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .main-content {
+        flex: 1;
+        padding: 30px;
+        background: #fff;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header select {
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+      }
+
+      .stats {
+        display: flex;
+        gap: 20px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+      }
+
+      .card {
+        background: #cde5f7;
+        flex: 1;
+        padding: 20px;
+        border-radius: 16px;
+        text-align: center;
+      }
+
+      .card h2 {
+        margin: 0;
+        color: #222;
+      }
+
+      .card p {
+        margin: 10px 0 0;
+        font-size: 20px;
+        color: #444;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <aside class="sidebar">
+        <div class="brand">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/3081/3081559.png"
+            alt="Logo"
+            class="logo"
+          />
+          <h2>Toko Berkah</h2>
+        </div>
+        <div class="user-info">
+          <h3>Bu Sri Melati</h3>
+          <p>0123456789</p>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a
+                href="dashboard.html"
+                style="text-decoration: none; color: black"
+                ><span>🏠</span> Dashboard</a
+              >
+            </li>
+            <li>
+              <a
+                href="jumlahproduk.html"
+                style="text-decoration: none; color: black"
+                ><span>📦</span> Jumlah Produk</a
+              >
+            </li>
+            <li class="active"><span>🛒</span> Produk Terjual</li>
+            <li>
+              <a
+                href="stokproduk.html"
+                style="text-decoration: none; color: black"
+                ><span>📊</span> Stok Produk</a
+              >
+            </li>
+            <li><span>🕓</span> Riwayat</li>
+            <li><span>⚙️</span> Pengaturan</li>
+          </ul>
+        </nav>
+        <button class="logout">↩️ Log out</button>
+      </aside>
+
+      <main class="main-content">
+        <div class="header">
+          <h1>Produk Terjual</h1>
+          <select id="filterPeriode">
+            <option value="hari">Hari</option>
+            <option value="bulan">Bulan</option>
+            <option value="semua">Semua</option>
+          </select>
+        </div>
+
+        <div class="stats">
+          <div class="card">
+            <h2 id="totalHari">0 Barang</h2>
+            <p>Total Penjualan Hari Ini</p>
+          </div>
+          <div class="card">
+            <h2 id="totalBulan">0 Barang</h2>
+            <p>Total Penjualan Bulan Ini</p>
+          </div>
+        </div>
+
+        <table id="produkTable">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>ID Produk</th>
+              <th>Nama Produk</th>
+              <th>Kategori</th>
+              <th>Jumlah Produk</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </main>
+    </div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+      const supabase = createClient(
+        "https://mzqfqsntslckijmykfjl.supabase.co",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16cWZxc250c2xja2lqbXlrZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MTYzMTEsImV4cCI6MjA3NTI5MjMxMX0.OInMxo4EXrgKtAWstgJHbrZQIx2wlrgA0l1pXjnsdPE"
+      );
+
+      // 🔐 Cek apakah user login
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) {
+        alert("Silakan login terlebih dahulu!");
+        window.location.href = "login.html";
+      }
+
+      // 🛒 Ambil data dari tabel produk_terjual
+      async function loadProdukTerjual(filter = "hari") {
+        const { data, error } = await supabase
+          .from("produk_terjual")
+          .select("*")
+          .order("tanggal", { ascending: false });
+
+        if (error) {
+          console.error(error);
+          return;
+        }
+
+        const tbody = document.querySelector("#produkTerjualTable tbody");
+        tbody.innerHTML = "";
+
+        const today = new Date();
+        let filteredData = data;
+
+        if (filter === "hari") {
+          filteredData = data.filter((item) => {
+            const tgl = new Date(item.tanggal);
+            return (
+              tgl.getDate() === today.getDate() &&
+              tgl.getMonth() === today.getMonth() &&
+              tgl.getFullYear() === today.getFullYear()
+            );
+          });
+        } else if (filter === "bulan") {
+          filteredData = data.filter((item) => {
+            const tgl = new Date(item.tanggal);
+            return (
+              tgl.getMonth() === today.getMonth() &&
+              tgl.getFullYear() === today.getFullYear()
+            );
+          });
+        }
+
+        filteredData.forEach((item, index) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${item.id_produk}</td>
+            <td>${item.nama_produk}</td>
+            <td>${item.kategori}</td>
+            <td>${item.jumlah_terjual}</td>
+            <td>${new Date(item.tanggal).toLocaleDateString("id-ID")}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // Total
+        const totalHari = data
+          .filter((item) => {
+            const tgl = new Date(item.tanggal);
+            return (
+              tgl.getDate() === today.getDate() &&
+              tgl.getMonth() === today.getMonth() &&
+              tgl.getFullYear() === today.getFullYear()
+            );
+          })
+          .reduce((sum, item) => sum + item.jumlah_terjual, 0);
+
+        const totalBulan = data
+          .filter((item) => {
+            const tgl = new Date(item.tanggal);
+            return (
+              tgl.getMonth() === today.getMonth() &&
+              tgl.getFullYear() === today.getFullYear()
+            );
+          })
+          .reduce((sum, item) => sum + item.jumlah_terjual, 0);
+
+        document.getElementById(
+          "totalHari"
+        ).textContent = `${totalHari} Barang`;
+        document.getElementById(
+          "totalBulan"
+        ).textContent = `${totalBulan} Barang`;
+      }
+
+      // 🔄 Filter dropdown
+      document
+        .getElementById("filterPeriode")
+        .addEventListener("change", (e) => {
+          loadProdukTerjual(e.target.value);
+        });
+
+      // 🚪 Logout
+      const logoutBtn = document.querySelector(".logout");
+      logoutBtn.addEventListener("click", async () => {
+        const confirmLogout = confirm("Apakah Anda yakin ingin keluar?");
+        if (confirmLogout) {
+          await supabase.auth.signOut();
+          alert("Anda telah logout.");
+          window.location.href = "login.html";
+        }
+      });
+
+      loadProdukTerjual();
+    </script>
+  </body>
+</html>

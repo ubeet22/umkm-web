@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log out - Toko Berkah</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: #2c2c2c;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .container {
+        background-color: #f4f6f8;
+        width: 850px;
+        height: 500px;
+        display: flex;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      /* === SIDEBAR === */
+      .sidebar {
+        background-color: #d5ebf5;
+        width: 250px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+
+      .logo img {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 10px;
+      }
+
+      .user-info {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .user-info h3 {
+        color: #355070;
+        font-size: 16px;
+        margin-bottom: 4px;
+      }
+
+      .user-info p {
+        color: #496780;
+        font-size: 13px;
+      }
+
+      .menu {
+        list-style: none;
+        width: 100%;
+      }
+
+      .menu li {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        border-radius: 6px;
+        color: #355070;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .menu li:hover {
+        background-color: #b8d9ea;
+      }
+
+      .menu li.active {
+        background-color: #eed9c3;
+      }
+
+      .menu i {
+        margin-right: 10px;
+      }
+
+      /* === MAIN === */
+      .main {
+        flex: 1;
+        padding: 40px;
+      }
+
+      .main h2 {
+        color: #355070;
+        font-size: 22px;
+        margin-bottom: 50px;
+      }
+
+      .confirm-box {
+        background-color: #fff;
+        border: 1px solid #cdd6de;
+        border-radius: 6px;
+        padding: 40px;
+        width: 60%;
+        text-align: center;
+        margin: 0 auto;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .confirm-box i {
+        font-size: 28px;
+        color: #355070;
+        margin-bottom: 10px;
+      }
+
+      .confirm-box p {
+        color: #355070;
+        font-size: 16px;
+        margin-bottom: 20px;
+      }
+
+      .btns {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .btn {
+        padding: 10px 25px;
+        border-radius: 8px;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .btn.cancel {
+        background-color: #cbe5f3;
+        color: #355070;
+      }
+
+      .btn.logout {
+        background-color: #f7b88e;
+        color: #355070;
+      }
+
+      .btn.cancel:hover {
+        background-color: #b8d9ea;
+      }
+
+      .btn.logout:hover {
+        background-color: #f39f6c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/3081/3081559.png"
+            alt="Logo"
+            class="logo"
+          />
+          <h2>Toko Berkah</h2>
+        </div>
+        <div class="user-info">
+          <h3>Bu Sri Melati</h3>
+          <p>0123456789</p>
+        </div>
+        <nav>
+          <ul>
+            <li class="active"><span>🏠</span>Dashboard</li>
+            <li>
+              <a
+                href="jumlahproduk.html"
+                style="text-decoration: none; color: black"
+              >
+                <span>📦</span> Jumlah Produk
+              </a>
+            </li>
+            <li>
+              <a
+                href="produkterjual.html"
+                style="text-decoration: none; color: black"
+              >
+                <span>🛒</span> Produk Terjual
+              </a>
+            </li>
+            <li><span>📁</span> Kategori Produk</li>
+            <li><span>📊</span> Stok Produk</li>
+            <li><span>🕓</span> Riwayat</li>
+            <li><span>⚙️</span> Pengaturan</li>
+          </ul>
+        </nav>
+        <button id="logout" class="logout">↩️ Log out</button>
+      </aside>
+
+      <!-- Main -->
+      <div class="main">
+        <h2>Log out</h2>
+        <div class="confirm-box">
+          <i>❓</i>
+          <p>Apakah anda yakin ingin keluar?</p>
+          <div class="btns">
+            <button class="btn cancel">Batal</button>
+            <button class="btn logout">Ya, keluar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

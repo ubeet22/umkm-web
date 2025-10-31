@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Waroeng Makan Kartika Sari</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f5f5;
+      }
+
+      .container {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 350px;
+        background: white;
+        padding: 30px 20px;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+        position: relative;
+      }
+
+      .logout-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        z-index: 100;
+      }
+
+      .logout-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .sidebar h3 {
+        margin-top: 60px;
+        font-size: 22px;
+        color: #333;
+        margin-bottom: 30px;
+      }
+
+      .sidebar h3 small {
+        display: block;
+        font-size: 14px;
+        color: #999;
+        font-weight: normal;
+        margin-top: 5px;
+      }
+
+      .cart-section h4 {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #333;
+      }
+
+      .cart-list {
+        list-style: none;
+        max-height: 400px;
+        overflow-y: auto;
+        margin-bottom: 20px;
+      }
+
+      .cart-list li {
+        background: #f8f9fa;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        position: relative;
+      }
+
+      .cart-item-name {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+      }
+
+      .cart-item-details {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .cart-item-qty {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .qty-btn {
+        background: #667eea;
+        color: white;
+        border: none;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .qty-number {
+        font-weight: 600;
+        min-width: 20px;
+        text-align: center;
+      }
+
+      .delete-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 18px;
+      }
+
+      .empty-cart {
+        text-align: center;
+        padding: 30px;
+        color: #999;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .total {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-top: 2px solid #eee;
+        font-size: 18px;
+        margin-bottom: 15px;
+      }
+
+      .continue-btn {
+        width: 100%;
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .continue-btn:hover {
+        background: #218838;
+      }
+
+      .continue-btn:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+      }
+
+      .main {
+        flex: 1;
+        padding: 30px;
+      }
+
+      .header {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        align-items: center;
+      }
+
+      .search {
+        flex: 1;
+        padding: 12px 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+
+      .filter {
+        padding: 12px 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .date {
+        padding: 12px 20px;
+        background: white;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #666;
+        white-space: nowrap;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+      }
+
+      .product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+        position: relative;
+      }
+
+      .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      }
+
+      .product-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+
+      .out-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 200px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 18px;
+      }
+
+      .product-info {
+        padding: 15px;
+      }
+
+      .product-info h3 {
+        font-size: 16px;
+        margin-bottom: 6px;
+        color: #333;
+      }
+
+      .category-badge {
+        font-size: 12px;
+        color: #667eea;
+        margin-bottom: 8px;
+        display: inline-block;
+        text-transform: capitalize;
+      }
+
+      .price {
+        color: #667eea;
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+
+      .stock-info {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 10px;
+      }
+
+      .add-to-cart {
+        width: 100%;
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .add-to-cart:hover {
+        background: #5568d3;
+      }
+
+      .add-to-cart:disabled {
+        background: #999;
+        cursor: not-allowed;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+        }
+        .products {
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <aside class="sidebar">
+        <button class="logout-btn" onclick="handleLogout()">
+          <span class="logout-icon">🚪</span>
+          <span>Logout</span>
+        </button>
+
+        <h3>Makanan UMKM<br /><small>Cab. Surabaya</small></h3>
+
+        <div class="cart-section">
+          <h4>Pesanan Saya</h4>
+          <ul class="cart-list" id="cartList"></ul>
+
+          <div class="total">
+            <span>Total</span>
+            <strong id="totalPrice">Rp 0</strong>
+          </div>
+
+          <button class="continue-btn" onclick="continueOrder()">
+            Continue Order
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="header">
+          <input
+            type="text"
+            class="search"
+            placeholder="🔍 Cari produk..."
+            id="searchInput"
+          />
+          <select class="filter" id="categoryFilter">
+            <option value="">Semua Kategori</option>
+          </select>
+          <p class="date" id="currentDate"></p>
+        </header>
+
+        <section class="products" id="productsContainer">
+          <p style="text-align: center; padding: 40px; color: #666">
+            ⏳ Memuat produk...
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // Konfigurasi Supabase
+      const SUPABASE_URL = "https://mzqfqsntslckijmykfjl.supabase.co";
+      const SUPABASE_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16cWZxc250c2xja2lqbXlrZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MTYzMTEsImV4cCI6MjA3NTI5MjMxMX0.OInMxo4EXrgKtAWstgJHbrZQIx2wlrgA0l1pXjnsdPE";
+      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      let cart = [];
+      let allProducts = [];
+
+      // Handle Logout
+      async function handleLogout() {
+        const confirm = window.confirm("Apakah Anda yakin ingin logout?");
+        if (!confirm) return;
+
+        try {
+          const { error } = await supabase.auth.signOut();
+          if (error) throw error;
+
+          alert("✅ Logout berhasil!");
+          window.location.href = "../admin/login.html";
+        } catch (error) {
+          console.error("Error during logout:", error);
+          alert("❌ Gagal logout: " + error.message);
+        }
+      }
+
+      // Format Rupiah
+      function formatRupiah(number) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        })
+          .format(number)
+          .replace("IDR", "Rp");
+      }
+
+      // Load products dari tabel produk
+      async function loadProducts() {
+        try {
+          const { data, error } = await supabase
+            .from("produk")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+          if (error) {
+            console.error("Error loading products:", error);
+            throw error;
+          }
+
+          if (!data || data.length === 0) {
+            console.log("Tidak ada produk di database");
+            allProducts = [];
+            return allProducts;
+          }
+
+          allProducts = data.map((product) => ({
+            id: product.id,
+            name: product.nama_produk,
+            price: product.harga,
+            image:
+              product.gambar_url ||
+              "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop",
+            category: product.kategori.toLowerCase().trim(),
+            outOfStock: product.stok === 0,
+            stock: product.stok || 0,
+          }));
+
+          console.log("✅ Products loaded:", allProducts.length, "items");
+          return allProducts;
+        } catch (error) {
+          console.error("❌ Error loading products:", error);
+          allProducts = [];
+          return [];
+        }
+      }
+
+      // Update dropdown kategori
+      function updateCategoryFilter() {
+        const categories = [...new Set(allProducts.map((p) => p.category))];
+        const filterSelect = document.getElementById("categoryFilter");
+
+        filterSelect.innerHTML = '<option value="">Semua Kategori</option>';
+
+        categories.forEach((cat) => {
+          const displayName = cat.charAt(0).toUpperCase() + cat.slice(1);
+          filterSelect.innerHTML += `<option value="${cat}">${displayName}</option>`;
+        });
+      }
+
+      // Render products
+      function renderProducts(products) {
+        const container = document.getElementById("productsContainer");
+
+        if (!products || products.length === 0) {
+          container.innerHTML =
+            "<p style='text-align:center; padding:40px; color:#999; font-size:16px;'>📦 Tidak ada produk tersedia</p>";
+          return;
+        }
+
+        container.innerHTML = products
+          .map(
+            (product) => `
+          <div class="product-card">
+            <img src="${product.image}" alt="${
+              product.name
+            }" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop'">
+            ${product.outOfStock ? '<div class="out-overlay">HABIS</div>' : ""}
+            <div class="product-info">
+              <h3>${product.name}</h3>
+              <div class="category-badge">${product.category}</div>
+              <div class="price">${formatRupiah(product.price)}</div>
+              ${
+                product.stock > 0
+                  ? `<div class="stock-info">Stok: ${product.stock}</div>`
+                  : ""
+              }
+              ${
+                !product.outOfStock
+                  ? `<button class="add-to-cart" onclick="addToCart('${product.id}', '${product.name}', ${product.price}, '${product.category}')">+ Add to Cart</button>`
+                  : '<button class="add-to-cart" disabled>Habis</button>'
+              }
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      // Add to cart
+      function addToCart(
+        productId,
+        productName,
+        productPrice,
+        productCategory
+      ) {
+        const existingItem = cart.find((item) => item.id === productId);
+
+        if (existingItem) {
+          existingItem.quantity++;
+        } else {
+          cart.push({
+            id: productId,
+            name: productName,
+            price: productPrice,
+            category: productCategory,
+            quantity: 1,
+          });
+        }
+
+        renderCart();
+      }
+
+      // Update quantity
+      function updateQuantity(productId, delta) {
+        const item = cart.find((item) => item.id === productId);
+        if (item) {
+          item.quantity += delta;
+          if (item.quantity <= 0) {
+            removeFromCart(productId);
+          } else {
+            renderCart();
+          }
+        }
+      }
+
+      // Remove from cart
+      function removeFromCart(productId) {
+        cart = cart.filter((item) => item.id !== productId);
+        renderCart();
+      }
+
+      // Render cart
+      function renderCart() {
+        const cartList = document.getElementById("cartList");
+        const totalPrice = document.getElementById("totalPrice");
+
+        if (cart.length === 0) {
+          cartList.innerHTML =
+            '<div class="empty-cart">Keranjang masih kosong<br>Silakan tambahkan produk</div>';
+          totalPrice.textContent = "Rp 0";
+          return;
+        }
+
+        cartList.innerHTML = "";
+        let total = 0;
+
+        cart.forEach((item) => {
+          const li = document.createElement("li");
+          const subtotal = item.price * item.quantity;
+          total += subtotal;
+
+          li.innerHTML = `
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-details">
+              <div class="cart-item-qty">
+                <button class="qty-btn" onclick="updateQuantity('${
+                  item.id
+                }', -1)">-</button>
+                <span class="qty-number">${item.quantity}</span>
+                <button class="qty-btn" onclick="updateQuantity('${
+                  item.id
+                }', 1)">+</button>
+              </div>
+              <span>${formatRupiah(subtotal)}</span>
+            </div>
+            <button class="delete-btn" onclick="removeFromCart('${
+              item.id
+            }')">×</button>
+          `;
+
+          cartList.appendChild(li);
+        });
+
+        totalPrice.textContent = formatRupiah(total);
+      }
+
+      // Continue order
+      async function continueOrder() {
+        if (cart.length === 0) {
+          alert("Keranjang belanja Anda masih kosong!");
+          return;
+        }
+
+        try {
+          const btn = document.querySelector(".continue-btn");
+          const originalText = btn.textContent;
+          btn.textContent = "Memproses...";
+          btn.disabled = true;
+
+          const total = cart.reduce(
+            (sum, item) => sum + item.price * item.quantity,
+            0
+          );
+          const orderNumber = "ORD-" + Date.now();
+
+          const orderData = {
+            items: cart,
+            total: total,
+            totalFormatted: formatRupiah(total),
+            date: new Date().toISOString(),
+            orderNumber: orderNumber,
+          };
+
+          localStorage.setItem("pendingOrder", JSON.stringify(orderData));
+          window.location.href = "../user/payment.html";
+        } catch (error) {
+          alert("❌ Terjadi kesalahan. Silakan coba lagi.");
+          console.error(error);
+
+          const btn = document.querySelector(".continue-btn");
+          btn.textContent = "Continue Order";
+          btn.disabled = false;
+        }
+      }
+
+      // Filter products
+      function filterProducts() {
+        const searchTerm = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const category = document
+          .getElementById("categoryFilter")
+          .value.toLowerCase();
+
+        let filtered = allProducts;
+
+        if (searchTerm) {
+          filtered = filtered.filter((p) =>
+            p.name.toLowerCase().includes(searchTerm)
+          );
+        }
+
+        if (category) {
+          filtered = filtered.filter((p) => p.category === category);
+        }
+
+        renderProducts(filtered);
+      }
+
+      // Event listeners
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", filterProducts);
+      document
+        .getElementById("categoryFilter")
+        .addEventListener("change", filterProducts);
+
+      // Set current date
+      function setCurrentDate() {
+        const options = {
+          weekday: "long",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        };
+        const date = new Date().toLocaleDateString("id-ID", options);
+        document.getElementById("currentDate").textContent = date;
+      }
+
+      // Initialize
+      async function init() {
+        setCurrentDate();
+        renderCart();
+
+        await loadProducts();
+        updateCategoryFilter();
+        renderProducts(allProducts);
+      }
+
+      init();
+    </script>
+  </body>
+</html>
